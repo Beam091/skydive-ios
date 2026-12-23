@@ -18,24 +18,26 @@ import Foundation
         }
     }
 
+    private var isVisionAgent = false
+
     static func alertTitle(for kind: SessionNote.Kind, hidden: Bool) -> String {
-        if hidden { return "Skydive replied" }
+        if hidden { return "Skydive ตอบกลับแล้ว" }
         switch kind {
         case .reply: return "Skydive"
-        case .done: return "Skydive · Done"
-        case .help: return "Skydive needs help"
+        case .done: return "Skydive · เสร็จแล้ว"
+        case .help: return "Skydive ต้องการความช่วยเหลือ"
         case .progress: return "Skydive"
         }
     }
 
     private static func alertConfiguration(for note: SessionNote, hidden: Bool) -> AlertConfiguration {
         let title = alertTitle(for: note.kind, hidden: hidden)
-        let body = hidden ? "Open Skydive to read the reply." : note.text
+        let body = hidden ? "เปิด Skydive เพื่ออ่านข้อความ" : note.text
         return AlertConfiguration(title: "\(title)", body: "\(body)", sound: .default)
     }
 
     private static func relevanceScore(for state: SkydiveAttributes.ContentState) -> Double {
-        if state.feedbackNote?.needsAlert == true { return 100 }
+        if state.feedbackNote?.needsAlert == true || (state.isVisionAgent && state.feedbackNote?.kind == .done) { return 100 }
         if state.issue != nil { return 80 }
         return state.sharingActive ? 60 : 20
     }
@@ -43,6 +45,11 @@ import Foundation
     private static func isLive(_ activity: Activity<SkydiveAttributes>?) -> Bool {
         guard let activity else { return false }
         return activity.activityState == .active || activity.activityState == .stale
+    }
+
+    func setVisionAgent(_ value: Bool) {
+        isVisionAgent = value
+        state.isVisionAgent = value
     }
 
     func setBackgrounded(_ value: Bool) {
@@ -58,7 +65,7 @@ import Foundation
         startRetry = nil
         if Self.isLive(current) { return }
         detachDeadActivity()
-        state = .init()
+        state = .init(isVisionAgent: isVisionAgent)
         dispatch.clearAlertState()
         if !requestActivity() {
             scheduleStartRetry()

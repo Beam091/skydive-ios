@@ -73,7 +73,7 @@ struct ReplyHistory: View {
     var body: some View {
         NavigationStack(path:$inbox.path) {
             List {
-                if inbox.storageError { Text("Couldn’t access saved replies. Unlock this iPhone and try again.") }
+                if inbox.storageError { Text("ไม่สามารถเข้าถึงประวัติคำตอบได้ กรุณาปลดล็อก iPhone แล้วลองใหม่") }
                 ForEach(inbox.items) { item in
                     NavigationLink(value:item.id) {
                         VStack(alignment:.leading,spacing:6) {
@@ -84,25 +84,25 @@ struct ReplyHistory: View {
                     }
                 }.onDelete(perform:inbox.remove)
                 if !inbox.items.isEmpty {
-                    Section {} footer: { Text("The latest 30 replies stay on this iPhone until you delete them or sign out.") }
+                    Section {} footer: { Text("เก็บคำตอบล่าสุด 30 รายการไว้บน iPhone เครื่องนี้จนกว่าคุณจะลบหรือออกจากระบบ") }
                 }
             }
             .overlay {
                 if inbox.items.isEmpty && !inbox.storageError {
-                    ContentUnavailableView("No replies yet",systemImage:"bubble.left.and.text.bubble.right",
-                        description:Text("Ask Skydive a question during a session. Your answers will appear here."))
+                    ContentUnavailableView("ยังไม่มีคำตอบ",systemImage:"bubble.left.and.text.bubble.right",
+                        description:Text("สั่งงานหรือถามคำถาม Skydive แล้วคำตอบจะมาแสดงที่นี่"))
                 }
             }
-            .navigationTitle("Replies")
+            .navigationTitle("ประวัติคำตอบ")
             .toolbar {
                 if !inbox.items.isEmpty {
                     ToolbarItem(placement:.topBarLeading) {
-                        Button("Delete all",systemImage:"trash",role:.destructive) { confirmClear = true }
+                        Button("ลบทั้งหมด",systemImage:"trash",role:.destructive) { confirmClear = true }
                     }
                 }
             }
-            .confirmationDialog("Delete all replies?",isPresented:$confirmClear,titleVisibility:.visible) {
-                Button("Delete all replies",role:.destructive) { inbox.clear() }
+            .confirmationDialog("ลบคำตอบทั้งหมดหรือไม่?",isPresented:$confirmClear,titleVisibility:.visible) {
+                Button("ลบคำตอบทั้งหมด",role:.destructive) { inbox.clear() }
             }
             .navigationDestination(for:UUID.self) { id in
                 if let item = inbox.items.first(where:{ $0.id == id }) {
@@ -111,26 +111,26 @@ struct ReplyHistory: View {
                             Text(item.date,format:.dateTime.month().day().hour().minute()).font(.subheadline).foregroundStyle(.secondary)
                             Text(verbatim:item.note.text).textSelection(.enabled).privacySensitive().lineSpacing(4)
                             HStack(spacing:18) {
-                                Button("Copy",systemImage:"doc.on.doc") {
+                                Button("คัดลอก",systemImage:"doc.on.doc") {
                                     UIPasteboard.general.setItems([["public.utf8-plain-text":item.note.text]],options:[.localOnly:true])
                                 }
                                 ShareLink(item:item.note.text)
                             }.buttonStyle(.bordered)
                         }.frame(maxWidth:.infinity,alignment:.leading).padding(22)
-                    }.navigationTitle("Reply").navigationBarTitleDisplayMode(.inline)
+                    }.navigationTitle("คำตอบ").navigationBarTitleDisplayMode(.inline)
                 } else {
-                    ContentUnavailableView("Reply unavailable",systemImage:"bubble.left")
+                    ContentUnavailableView("ไม่พบคำตอบนี้",systemImage:"bubble.left")
                 }
             }
         }
         .safeAreaInset(edge:.bottom) {
             HStack {
                 if live.active {
-                    if live.streaming { Button("Pause sharing") { live.pause() } }
-                    Button("Stop session",role:.destructive) { live.stop() }
+                    if live.streaming { Button("หยุดแชร์ชั่วคราว") { live.pause() } }
+                    Button("หยุดเซสชัน",role:.destructive) { live.stop() }
                 }
                 Spacer()
-                Button("Done") { inbox.presented = false }.bold()
+                Button("เสร็จสิ้น") { inbox.presented = false }.bold()
             }.padding().background(.bar)
         }
     }
@@ -140,9 +140,9 @@ struct ReplyPreferences: View {
     @AppStorage("replies.private") private var hide = false
     var body: some View {
         Section {
-            Toggle("Hide reply previews",isOn:$hide)
+            Toggle("ซ่อนตัวอย่างคำตอบบน Dynamic Island",isOn:$hide)
         } footer: {
-            Text("Skydive requests an expanded Dynamic Island for replies. Hide previews to keep the text in Skydive. You can always read answers in your inbox.")
+            Text("เมื่อปิดไว้ ระบบจะแสดงคำตอบบน Dynamic Island โดยตรง หรือเปิดไว้เพื่อซ่อนข้อความและอ่านในประวัติคำตอบเท่านั้น")
         }
     }
 }
