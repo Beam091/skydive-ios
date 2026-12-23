@@ -30,26 +30,26 @@ struct PhoneSetup: View {
     private var busy: Bool { [.starting,.pairing,.finding].contains(stage) }
     private var title: String {
         switch stage {
-        case .welcome: returning ? "Reconnect your iPhone" : "Give Skydive control"
-        case .starting: "Setting up Skydive"
-        case .pair: "Pair this iPhone"
-        case .pairing: model.pairingCode != nil ? "Your pairing code" : "Preparing your code"
-        case .choose: "Which iPhone is this?"
-        case .finding: "Checking your iPhone"
-        case .ready: "You’re all set"
-        case .failed: "Let’s try again"
+        case .welcome: returning ? "เชื่อมต่อ iPhone อีกครั้ง" : "ให้สิทธิ์ Skydive ควบคุมเครื่อง"
+        case .starting: "กำลังตั้งค่า Skydive"
+        case .pair: "จับคู่ iPhone เครื่องนี้"
+        case .pairing: model.pairingCode != nil ? "รหัสจับคู่ของคุณ" : "กำลังเตรียมรหัส…"
+        case .choose: "เลือก iPhone เครื่องนี้"
+        case .finding: "กำลังตรวจสอบ iPhone"
+        case .ready: "พร้อมใช้งานแล้ว"
+        case .failed: "ลองใหม่อีกครั้ง"
         }
     }
     private var detail: String {
         switch stage {
-        case .welcome: return returning ? "Skydive will use your saved pairing. Keep your iPhone unlocked and Wi-Fi on." : "Skydive needs a local connection to see your screen and tap for you. You choose when to share with OpenAI."
-        case .starting: return "Allow the requests from iOS. You may need to enter your iPhone passcode."
-        case .pair: return "You’ll make a quick visit to Settings. Read the steps first so you know where to go."
+        case .welcome: return returning ? "Skydive จะใช้ข้อมูลจับคู่ที่บันทึกไว้ โปรดปลดล็อกเครื่องและเปิด Wi-Fi" : "Skydive ต้องเชื่อมต่อภายในเครื่องเพื่อดูหน้าจอและแตะแทนคุณ"
+        case .starting: return "กดอนุญาตคำขอจาก iOS (อาจต้องกรอกรหัสผ่านเครื่อง)"
+        case .pair: return "ขั้นตอนถัดไปจะต้องสลับไปแอปตั้งค่าของ iPhone โปรดอ่านวิธีก่อนเริ่ม"
         case .pairing:
-            return model.pairingCode == nil ? "Stay here until your six-digit code appears." : "Remember these digits before you switch to Settings. Only enter them on this iPhone."
-        case .choose: return "Choose only the iPhone you’re holding."
-        case .finding: return "Keep Wi-Fi on and hold your phone upright. Skydive is checking the screen and touch controls."
-        case .ready: return "Your iPhone is connected. Screen sharing with OpenAI starts only when you start a live session."
+            return model.pairingCode == nil ? "รออยู่หน้านี้จนกว่ารหัส 6 หลักจะปรากฏ" : "จำตัวเลข 6 หลักนี้ก่อนสลับไปแอปตั้งค่า และกรอกเฉพาะบนเครื่องนี้เท่านั้น"
+        case .choose: return "เลือกเฉพาะ iPhone เครื่องที่คุณถืออยู่"
+        case .finding: return "เปิด Wi-Fi ค้างไว้และถือเครื่องในแนวตั้ง กำลังตรวจสอบหน้าจอและการควบคุมสัมผัส"
+        case .ready: return "เชื่อมต่อ iPhone สำเร็จแล้ว พร้อมเริ่มเซสชันได้ทันที"
         case .failed: return issue
         }
     }
@@ -71,7 +71,7 @@ struct PhoneSetup: View {
                         ForEach(1...3,id:\.self) { i in
                             Capsule().fill(i <= stage.progress ? Color.blue : Color.blue.opacity(0.14)).frame(height:5)
                         }
-                    }.frame(width:116).accessibilityLabel("Step \(stage.progress) of 3")
+                    }.frame(width:116).accessibilityLabel("ขั้นตอนที่ \(stage.progress) จาก 3")
                 }
                 Image(systemName:symbol).font(.system(size:36,weight:.medium))
                     .foregroundStyle(.white).frame(width:86,height:86)
@@ -92,10 +92,10 @@ struct PhoneSetup: View {
                     .padding(.horizontal,24).padding(.vertical,12)
             }
         }
-        .navigationTitle("Phone setup").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle("ตั้งค่าควบคุมโทรศัพท์").navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement:.cancellationAction) {
-                Button(busy || stage == .choose ? "Cancel" : "Close") {
+                Button(busy || stage == .choose ? "ยกเลิก" : "ปิด") {
                     if busy || stage == .choose { disconnect() }
                     dismiss()
                 }
@@ -104,15 +104,15 @@ struct PhoneSetup: View {
                 ToolbarItem(placement:.primaryAction) {
                     Menu {
                         if model.hasSession || model.agentRun != nil {
-                            Button("Other controls",systemImage:"slider.horizontal.3") { tools = true }
+                            Button("เครื่องมือควบคุมอื่น",systemImage:"slider.horizontal.3") { tools = true }
                         }
                         if model.hasSession || model.localConnection.status == .connected {
-                            Button("Disconnect",systemImage:"power",role:.destructive) { disconnect() }
+                            Button("ตัดการเชื่อมต่อ",systemImage:"power",role:.destructive) { disconnect() }
                         }
                         if !model.devices.isEmpty {
-                            Button("Pair again",systemImage:"arrow.clockwise") { begin(forcePair:true) }
+                            Button("จับคู่ใหม่อีกครั้ง",systemImage:"arrow.clockwise") { begin(forcePair:true) }
                         }
-                    } label: { Image(systemName:"ellipsis.circle") }.accessibilityLabel("More options")
+                    } label: { Image(systemName:"ellipsis.circle") }.accessibilityLabel("ตัวเลือกเพิ่มเติม")
                 }
             }
         }
@@ -133,8 +133,8 @@ struct PhoneSetup: View {
         .sheet(isPresented:$tools,onDismiss:{ stage = model.phoneReady ? .ready : .welcome }) {
             NavigationStack {
                 ScrollView { GlidePanel(model:model).padding() }
-                    .navigationTitle("Other controls").navigationBarTitleDisplayMode(.inline)
-                    .toolbar { Button("Done") { tools = false } }
+                    .navigationTitle("เครื่องมือควบคุมอื่น").navigationBarTitleDisplayMode(.inline)
+                    .toolbar { Button("เสร็จสิ้น") { tools = false } }
             }
         }
     }
@@ -143,8 +143,8 @@ struct PhoneSetup: View {
         switch stage {
         case .welcome, .starting:
             VStack(spacing:18) {
-                item("network","Local network","Tap Allow so Skydive can find this iPhone.")
-                item("shield","VPN configuration","Tap Allow to connect Skydive to this phone. This can replace another active VPN. Your regular internet traffic stays outside Skydive.")
+                item("network","เครือข่ายภายในเครื่อง (Local Network)","แตะอนุญาตเพื่อให้ Skydive ค้นหา iPhone เครื่องนี้ได้")
+                item("shield","การตั้งค่า Local VPN","แตะอนุญาตเพื่อเชื่อม Skydive กับเครื่องนี้ (อาจตัดการเชื่อมต่อ VPN อื่นชั่วคราว)")
             }.card()
         case .pair, .pairing:
             if let code = model.pairingCode, stage == .pairing {
@@ -153,12 +153,12 @@ struct PhoneSetup: View {
                     .foregroundStyle(.blue).privacySensitive().card()
             }
             VStack(spacing:18) {
-                item("1.circle.fill","Open Settings","Go to Privacy & Security → Developer Mode.")
-                item("2.circle.fill","Tap Pair with Skydive","If asked, enter your iPhone passcode first.")
-                item("3.circle.fill","Enter Skydive’s six digits","Return to Skydive after pairing. If you forget the code, switch back here to read it again.")
+                item("1.circle.fill","เปิดแอปตั้งค่า","ไปที่ ความเป็นส่วนตัวและความปลอดภัย → โหมดนักพัฒนา (Developer Mode)")
+                item("2.circle.fill","แตะจับคู่กับ Skydive","กรอกรหัสผ่านเครื่องหากระบบถาม")
+                item("3.circle.fill","กรอกรหัส 6 หลัก","กลับมาที่ Skydive หลังจับคู่เสร็จ หากลืมรหัสสามารถสลับกลับมาดูได้")
             }.card()
             if stage == .pairing && model.pairingCode != nil {
-                Button("Restart pairing") {
+                Button("เริ่มจับคู่ใหม่") {
                     work?.cancel()
                     stage = .starting
                     work = Task {
@@ -174,8 +174,8 @@ struct PhoneSetup: View {
             }
         case .ready:
             VStack(spacing:16) {
-                item("checkmark.circle.fill","Screen connected","Skydive can see this iPhone locally.")
-                item("hand.tap.fill","Touch controls ready","Return to Skydive during a live session to stop it.")
+                item("checkmark.circle.fill","เชื่อมต่อหน้าจอแล้ว","Skydive สามารถอ่านหน้าจอเครื่องนี้ได้")
+                item("hand.tap.fill","ระบบสัมผัสพร้อมใช้งาน","กลับมาที่ Skydive หรือกดหยุดบน Dynamic Island ได้ตลอดเวลา")
             }.card()
         default: EmptyView()
         }
@@ -193,12 +193,12 @@ struct PhoneSetup: View {
 
     @ViewBuilder private var buttons: some View {
         switch stage {
-        case .welcome: primary(returning ? "Reconnect" : "Continue") { begin() }
-        case .pair: primary("Start pairing") { pair() }
-        case .ready: primary("Done") { dismiss() }
+        case .welcome: primary(returning ? "เชื่อมต่อใหม่" : "ดำเนินการต่อ") { begin() }
+        case .pair: primary("เริ่มจับคู่") { pair() }
+        case .ready: primary("เสร็จสิ้น") { dismiss() }
         case .failed:
-            if openSettings { Button("Open Skydive settings") { UIApplication.shared.open(URL(string:UIApplication.openSettingsURLString)!) } }
-            primary(retryPair ? "Pair again" : "Try again") { begin(forcePair:retryPair) }
+            if openSettings { Button("เปิดการตั้งค่า Skydive") { UIApplication.shared.open(URL(string:UIApplication.openSettingsURLString)!) } }
+            primary(retryPair ? "จับคู่ใหม่" : "ลองอีกครั้ง") { begin(forcePair:retryPair) }
         default: EmptyView()
         }
     }
@@ -226,13 +226,13 @@ struct PhoneSetup: View {
             guard !Task.isCancelled else { return }
             do { try await model.localConnection.connect(displayName:"Skydive") }
             catch {
-                if !Task.isCancelled { fail("Allow Skydive to add a VPN configuration. If another VPN is active, pause it first.") }
+                if !Task.isCancelled { fail("กรุณาอนุญาตให้ Skydive เพิ่มการตั้งค่า VPN และปิด VPN อื่นชั่วคราว") }
                 return
             }
             guard !Task.isCancelled else { return }
             await model.prepare()
             guard !Task.isCancelled else { return }
-            guard model.initialized else { fail("Turn on Wi-Fi and allow Local Network in Skydive’s settings.",settings:true); return }
+            guard model.initialized else { fail("กรุณาเปิด Wi-Fi และอนุญาต Local Network ในตั้งค่าของ Skydive",settings:true); return }
             model.startDiscovery()
             if forcePair || model.devices.isEmpty { stage = .pair }
             else if model.devices.count == 1 { await find(model.devices[0]) }
@@ -242,7 +242,7 @@ struct PhoneSetup: View {
 
     private func pair() {
         stage = .pairing
-        guard model.canStart else { fail("Please wait a moment and try again.",pair:true); return }
+        guard model.canStart else { fail("กรุณารอสักครู่แล้วลองใหม่อีกครั้ง",pair:true); return }
         model.startPairing()
         work = Task {
             let start = Date()
@@ -251,14 +251,14 @@ struct PhoneSetup: View {
                 if Date().timeIntervalSince(start) > limit && !model.pairedNow {
                     await model.stop()
                     guard !Task.isCancelled else { return }
-                    fail("Pairing timed out. Turn on Wi-Fi and start again for a fresh code.",pair:true)
+                    fail("หมดเวลาจับคู่ กรุณาเปิด Wi-Fi แล้วเริ่มใหม่เพื่อรับรหัสชุดใหม่",pair:true)
                     return
                 }
                 do { try await Task.sleep(for:.milliseconds(250)) } catch { return }
             }
             guard !Task.isCancelled else { return }
             guard model.pairedNow, let selected = model.justPairedDevice else {
-                explain("Pairing didn’t finish. Start again, select Skydive in Developer Mode and enter the new code promptly.",pair:true)
+                explain("การจับคู่ยังไม่สำเร็จ กรุณาเริ่มใหม่และกรอกรหัสใน Developer Mode",pair:true)
                 return
             }
             await find(selected)
@@ -280,7 +280,7 @@ struct PhoneSetup: View {
         }
         if model.hasSession || model.connecting { await model.stop() }
         guard !Task.isCancelled else { return }
-        explain("Skydive couldn’t reach this iPhone. Keep Wi-Fi on, unlock your phone and check Local Network in Skydive’s settings.",settings:true)
+        explain("ไม่พบ iPhone เครื่องนี้ กรุณาเปิด Wi-Fi ปลดล็อกเครื่อง และตรวจสอบสิทธิ์ Local Network",settings:true)
     }
 
     private func fail(_ text:String,settings:Bool = false,pair:Bool = false) {
@@ -289,15 +289,15 @@ struct PhoneSetup: View {
 
     private func explain(_ fallback:String,settings:Bool = false,pair:Bool = false) {
         switch model.lastFailure {
-        case .localNetworkDenied: fail("Turn on Local Network for Skydive, then come back and try again.",settings:true)
-        case .developerModeDisabled: fail("Open Settings → Privacy & Security → Developer Mode. Turn it on and follow the restart instructions.")
-        case .deviceLocked: fail("Unlock this iPhone and try again.")
-        case .deviceBusy: fail("End any other phone control session, then try again.")
+        case .localNetworkDenied: fail("กรุณาเปิดสิทธิ์ Local Network ให้ Skydive แล้วลองใหม่",settings:true)
+        case .developerModeDisabled: fail("เปิด ตั้งค่า → ความเป็นส่วนตัวและความปลอดภัย → Developer Mode แล้วรีสตาร์ทเครื่อง")
+        case .deviceLocked: fail("กรุณาปลดล็อก iPhone แล้วลองใหม่")
+        case .deviceBusy: fail("กรุณาหยุดเซสชันควบคุมโทรศัพท์อื่นก่อนแล้วลองใหม่")
         case .developerImageUnavailable,.developerImageIncompatible:
-            fail("Reconnect your iPhone to Xcode on your Mac once to prepare it for control, then try again.")
+            fail("เชื่อมต่อ iPhone กับ Xcode บน Mac หนึ่งครั้งเพื่อเตรียมพร้อมสำหรับการควบคุม")
         case .needsPairing,.pairingTimedOut,.pairingRejected,.incorrectPairingCode,.corruptPairingRecord,.peerAuthenticationFailed:
-            fail("Start pairing again. Select Skydive in Developer Mode and enter the latest code.",pair:true)
-        case .decoderFailed,.mediaStalled: fail("Hold this iPhone upright, unlock it and try again.")
+            fail("เริ่มจับคู่ใหม่อีกครั้ง เลือก Skydive ใน Developer Mode แล้วกรอกรหัสล่าสุด",pair:true)
+        case .decoderFailed,.mediaStalled: fail("ถือ iPhone ในแนวตั้ง ปลดล็อกเครื่อง แล้วลองใหม่อีกครั้ง")
         default: fail(fallback,settings:settings,pair:pair)
         }
     }

@@ -32,7 +32,7 @@ struct SessionNote: Codable, Hashable, Sendable {
     }
 
     func islandPreview(hidden: Bool) -> SessionNote {
-        if hidden && needsAlert { return SessionNote(kind,"Message") ?? preview }
+        if hidden && needsAlert { return SessionNote(kind,"ข้อความใหม่") ?? preview }
         return preview
     }
 
@@ -91,31 +91,31 @@ enum ControlIssue: String, Codable, Sendable {
 
     var title: String {
         switch self {
-        case .screen: "Waiting for the screen"
-        case .touch: "Waiting for touch control"
-        case .orientation: "Rotate your iPhone"
-        case .safety: "Checking this action"
-        case .silent: "No sound detected"
-        case .muted: "Paused · Mic muted"
-        case .interrupted: "Paused · Audio interrupted"
-        case .disconnected: "Phone disconnected"
-        case .service: "Connection lost"
-        case .confirmation: "Confirmation needed"
+        case .screen: "รอภาพหน้าจอ"
+        case .touch: "รอการควบคุมสัมผัส"
+        case .orientation: "หมุน iPhone เป็นแนวตั้ง"
+        case .safety: "กำลังตรวจสอบคำสั่ง"
+        case .silent: "ไม่พบเสียงจากไมค์"
+        case .muted: "หยุดชั่วคราว · ไมค์ปิดอยู่"
+        case .interrupted: "หยุดชั่วคราว · เสียงถูกขัดจังหวะ"
+        case .disconnected: "โทรศัพท์หลุดการเชื่อมต่อ"
+        case .service: "การเชื่อมต่อขาดหาย"
+        case .confirmation: "ต้องการการยืนยัน"
         }
     }
 
     var hint: String {
         switch self {
-        case .screen: "Unlock your iPhone and keep the screen on."
-        case .touch: "If control doesn’t return, reconnect in Skydive."
-        case .orientation: "Hold your iPhone upright to continue."
-        case .safety: "Wait for the check to finish."
-        case .silent: "Check your microphone and audio input."
-        case .muted: "Open Skydive to unmute and resume."
-        case .interrupted: "Resume in Skydive when your audio is available."
-        case .disconnected: "Open Skydive to reconnect this iPhone."
-        case .service: "Check your network and start another session."
-        case .confirmation: "Review the action on your iPhone before continuing."
+        case .screen: "ปลดล็อก iPhone และเปิดหน้าจอทิ้งไว้"
+        case .touch: "หากควบคุมไม่กลับมา กรุณาเชื่อมต่อใหม่ใน Skydive"
+        case .orientation: "ถือ iPhone ในแนวตั้งเพื่อทำงานต่อ"
+        case .safety: "รอสักครู่ให้การตรวจสอบเสร็จสิ้น"
+        case .silent: "ตรวจสอบไมโครโฟนและการรับเสียง"
+        case .muted: "เปิด Skydive เพื่อเปิดไมค์และทำต่อ"
+        case .interrupted: "เปิด Skydive เพื่อทำงานต่อเมื่อเสียงพร้อม"
+        case .disconnected: "เปิด Skydive เพื่อเชื่อมต่อ iPhone อีกครั้ง"
+        case .service: "ตรวจสอบอินเทอร์เน็ตแล้วเริ่มเซสชันใหม่"
+        case .confirmation: "ตรวจสอบการทำงานบนหน้าจอ iPhone ก่อนทำต่อ"
         }
     }
 }
